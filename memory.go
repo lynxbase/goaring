@@ -332,11 +332,24 @@ func begin(dst *Bitmap, direct bool) *set {
 	return scratch.Get().(*set)
 }
 
-// release gives back a set from begin. It is reset first so that the pool does
-// not hold on to opened bytes.
-func release(s *set) {
+const (
+	maxPoolMem  = 1 << 20
+	maxPoolRoom = 4096
+)
+
+// release gives back a set from begin.
+func release(s *set) { putSet(&scratch, s) }
+
+// putSet resets s and puts it in pool without keeping oversized buffers.
+func putSet(pool *sync.Pool, s *set) {
 	s.reset()
-	scratch.Put(s)
+	if s.mem.size > maxPoolMem {
+		s.mem = memory{}
+	}
+	if s.room > maxPoolRoom {
+		s.index, s.room = nil, 0
+	}
+	pool.Put(s)
 }
 
 // tradeRoom is the unused memory that a destination may get in a trade, besides

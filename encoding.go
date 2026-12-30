@@ -473,10 +473,7 @@ func OpenPrefix(data []byte) (b *Bitmap, rest []byte, err error) {
 // opening bytes loses the memory that a set has for data.
 var opening = sync.Pool{New: func() any { return new(set) }}
 
-func releaseOpening(s *set) {
-	s.reset()
-	opening.Put(s)
-}
+func releaseOpening(s *set) { putSet(&opening, s) }
 
 // Reopen is OpenPrefix into b. It reuses b's memory, which suits a reader that
 // opens one set after another. If it returns an error, b is not changed.

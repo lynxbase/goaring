@@ -580,7 +580,7 @@ func (s *set) orAll(sets []*Bitmap) {
 		entries, into := s.extend(keys)
 		extract(into, &there)
 		s.orTiny(entries, sets, rank, room)
-		sorting.Put(room)
+		releaseSortRoom(room)
 		return
 	}
 	ends := resized(&room.ends, keys)
@@ -615,8 +615,10 @@ func (s *set) orAll(sets []*Bitmap) {
 		from = end
 	}
 	release(t)
-	clear(all) // so that it does not keep the sets alive
-	sorting.Put(room)
+	if cap(room.all) <= maxSortCap {
+		clear(all) // so that it does not keep the sets alive
+	}
+	releaseSortRoom(room)
 }
 
 // bitsetKeys is the most keys that orTiny has a bitset for, which take 2 MB.
@@ -700,6 +702,21 @@ type sortRoom struct {
 }
 
 var sorting = sync.Pool{New: func() any { return new(sortRoom) }}
+
+const maxSortCap = 1 << 16
+
+func releaseSortRoom(room *sortRoom) {
+	if cap(room.ends) > maxSortCap {
+		room.ends = nil
+	}
+	if cap(room.all) > maxSortCap {
+		room.all = nil
+	}
+	if cap(room.bits) > maxPoolMem/bitsBytes {
+		room.bits = nil
+	}
+	sorting.Put(room)
+}
 
 // resized returns *s with length n. Its elements can have any value.
 func resized[T any](s *[]T, n int) []T {

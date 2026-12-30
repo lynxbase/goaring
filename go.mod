@@ -1,3 +1,3 @@
-module github.com/jpg/goaring
+module github.com/lynxbase/goaring
 
 go 1.25

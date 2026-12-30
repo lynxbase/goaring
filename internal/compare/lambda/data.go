@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // The real data sets that Roaring libraries are usually compared on. Each is a

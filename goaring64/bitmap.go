@@ -41,7 +41,7 @@ import (
 	"strconv"
 	"unsafe"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // Bitmap is a set of uint64 values. The zero value is the empty set.

@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/RoaringBitmap/roaring/v2/roaring64"
-	"github.com/jpg/goaring/goaring64"
+	"github.com/lynxbase/goaring/goaring64"
 )
 
 // wideValues returns values in a few groups, each with its own upper half, that fill

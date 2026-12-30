@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // randomPair returns the same random set in each library. It is made of ranges and

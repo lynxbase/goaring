@@ -7,7 +7,7 @@ import (
 	"iter"
 	"slices"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // Of returns the set of the given values, which can be in any order and can repeat.

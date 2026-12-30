@@ -10,7 +10,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 func Example() {

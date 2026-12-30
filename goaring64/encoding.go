@@ -10,8 +10,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/jpg/goaring"
-	"github.com/jpg/goaring/internal/share"
+	"github.com/lynxbase/goaring"
+	"github.com/lynxbase/goaring/internal/share"
 )
 
 // ErrFormat is wrapped by every error that reports invalid encoded data, for use with

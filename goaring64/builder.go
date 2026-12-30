@@ -5,7 +5,7 @@ package goaring64
 import (
 	"slices"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // Builder is a set of uint64 values that can be changed one value or one span at a time.

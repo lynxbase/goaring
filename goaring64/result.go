@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // result is a set being written, with increasing keys. It becomes the value of dst, or

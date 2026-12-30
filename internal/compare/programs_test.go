@@ -12,8 +12,8 @@ import (
 
 	"github.com/RoaringBitmap/roaring/v2"
 	"github.com/RoaringBitmap/roaring/v2/roaring64"
-	"github.com/jpg/goaring"
-	"github.com/jpg/goaring/goaring64"
+	"github.com/lynxbase/goaring"
+	"github.com/lynxbase/goaring/goaring64"
 )
 
 // What this file checks and times came up when goaring took the place of

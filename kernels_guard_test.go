@@ -149,3 +149,82 @@ func testFillKernelsAtPageEnd(t *testing.T) {
 		}
 	}
 }
+
+func TestCursorFillAtPageEnd(t *testing.T) { eachLevel(t, testCursorFillAtPageEnd) }
+
+func testCursorFillAtPageEnd(t *testing.T) {
+	in, out := guarded(t, bitsBytes), guarded(t, 4*containerSpan)
+
+	var arrayVals []uint32
+	for i := range uint32(64) {
+		arrayVals = append(arrayVals, 1<<16|3*i)
+	}
+	arraySet, err := FromSorted(arrayVals)
+	if err != nil {
+		t.Fatal(err)
+	}
+	smallArraySet := Of(1, 4, 9, 16, 25)
+
+	denseWords := slices.Repeat([]uint64{0x5555555555555555}, 16)
+	sparseWords := make([]uint64, 80)
+	for i := range sparseWords {
+		sparseWords[i] = 0x1101001001
+	}
+	bitsDense := FromWords(append(slices.Clone(denseWords), slices.Repeat([]uint64{0xaaaaaaaaaaaaaaaa}, bitsWords-len(denseWords))...))
+	bitsSparse := FromWords(append(slices.Clone(sparseWords), slices.Repeat([]uint64{0x101010101010101}, bitsWords-len(sparseWords))...))
+
+	var runBuilder Builder
+	at := uint64(2 << 16)
+	for _, length := range []uint64{1, 2, 3, 7, 8, 9, 15, 16, 35} {
+		runBuilder.AddRange(at, at+length)
+		at += length + 5
+	}
+	runSet := runBuilder.Bitmap(nil)
+
+	rc := runSet.at(0)
+	if k, i := fillRuns(nil, guardedCopy(in, rc.runs()), 2<<16); k != 0 || i != 0 {
+		t.Fatalf("fillRuns(nil) = (%d, %d), want (0, 0)", k, i)
+	}
+	bc := bitsDense.at(0)
+	if k, to := fillWords(nil, &guardedCopy(in, []words{*bc.bits()})[0], 3, 0); k != 0 || to != 3 {
+		t.Fatalf("fillWords(nil, from=3) = (%d, %d), want (0, 3)", k, to)
+	}
+
+	sizes := []int{0, 1, 2, 3, 7, 8, 9, 15, 16}
+	for name, b := range map[string]*Bitmap{
+		"smallArray": smallArraySet,
+		"array":      arraySet,
+		"bitsDense":  bitsDense,
+		"bitsSparse": bitsSparse,
+		"runs":       runSet,
+	} {
+		want := slices.Collect(b.All())
+		for _, size := range sizes {
+			dst := guardedCopy(out, make([]uint32, size))
+			c := b.Cursor()
+			if size == 0 {
+				if n := c.Fill(nil); n != 0 || c.Pos() != 0 {
+					t.Fatalf("%s Fill(nil) = %d, Pos = %d", name, n, c.Pos())
+				}
+				if n := c.Fill(dst); n != 0 || c.Pos() != 0 {
+					t.Fatalf("%s Fill(0) = %d, Pos = %d", name, n, c.Pos())
+				}
+				continue
+			}
+			var got []uint32
+			for {
+				n := c.Fill(dst)
+				if n == 0 {
+					break
+				}
+				got = append(got, dst[:n]...)
+				if n < size {
+					break
+				}
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("%s Fill(%d): got %d values, want %d", name, size, len(got), len(want))
+			}
+		}
+	}
+}

@@ -179,6 +179,34 @@ func TestAppendSortedRoom(t *testing.T) {
 	}
 }
 
+func TestAppendSortedPartRoom(t *testing.T) {
+	values := make([]uint64, 0, 4096+1_000_000)
+	for i := range uint64(4096) {
+		values = append(values, 2*i)
+	}
+	for v := uint64(65536); v < 1_065_536; v++ {
+		values = append(values, v)
+	}
+	encoded, err := AppendSorted(nil, values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cap(encoded) >= 256<<10 {
+		t.Fatalf("cap(encoded) = %d, want < %d", cap(encoded), 256<<10)
+	}
+	opened, err := Open(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := FromSorted(values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !Equal(opened, want) {
+		t.Fatalf("opened count = %d, want %d", opened.Count(), want.Count())
+	}
+}
+
 // Of sorts the values, or deals them out by their upper halves, depending on how many
 // there are of both.
 func TestOfSpread(t *testing.T) {

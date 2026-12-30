@@ -239,7 +239,11 @@ func appendLoaded(dst []byte, n, most int, load func(lows []uint32, i int) bool)
 		at += card
 		end, size := len(out), e.encodedSize()
 		if cap(out)-end < size {
-			out = slices.Grow(out, size+share.Rest(end-start-guess+size, at, n-at))
+			remContainers := max(most-int(s.n), 0)
+			remValues := n - at
+			headExtra := max(newLayout(most, true).size()-guess, 0)
+			mostRest := int(min(2*uint64(remValues), uint64(remContainers)*bitsBytes)) + headExtra
+			out = slices.Grow(out, size+min(share.Rest(end-start-guess+size, at, remValues), mostRest))
 		}
 		out = out[:end+size]
 		e.putValues(out[end:], values[:card])

@@ -2,7 +2,7 @@
 
 package goaring64
 
-import "github.com/jpg/goaring"
+import "github.com/lynxbase/goaring"
 
 // common calls f with the parts of each key that a and b share, until f returns false. It
 // reports whether f never did.

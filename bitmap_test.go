@@ -318,6 +318,61 @@ func TestCursorPastEverything(t *testing.T) {
 	}
 }
 
+func TestCursorFillSizes(t *testing.T) {
+	t.Parallel()
+	var arrayVals []uint32
+	for i := range uint32(64) {
+		arrayVals = append(arrayVals, 3*i)
+	}
+	arraySet, err := FromSorted(arrayVals)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bitsSet := FromWords(slices.Repeat([]uint64{0x5555555555555555, 0x101001001}, bitsWords/2))
+	var runBuilder Builder
+	at := uint64(0)
+	for _, length := range []uint64{1, 2, 3, 7, 8, 9, 15, 16, 40} {
+		runBuilder.AddRange(at, at+length)
+		at += length + 3
+	}
+	runSet := runBuilder.Bitmap(nil)
+
+	for name, b := range map[string]*Bitmap{
+		"array": arraySet,
+		"bits":  bitsSet,
+		"runs":  runSet,
+	} {
+		want := slices.Collect(b.All())
+		for _, size := range []int{0, 1, 2, 3, 7, 8, 9, 15, 16} {
+			c := b.Cursor()
+			buf := make([]uint32, size)
+			if size == 0 {
+				if n := c.Fill(nil); n != 0 || c.Pos() != 0 {
+					t.Fatalf("%s Fill(nil) = %d, Pos = %d", name, n, c.Pos())
+				}
+				if n := c.Fill(buf); n != 0 || c.Pos() != 0 {
+					t.Fatalf("%s Fill(0) = %d, Pos = %d", name, n, c.Pos())
+				}
+				continue
+			}
+			var got []uint32
+			for {
+				n := c.Fill(buf)
+				if n == 0 {
+					break
+				}
+				got = append(got, buf[:n]...)
+				if n < size {
+					break
+				}
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("%s Fill(%d): got %d values, want %d", name, size, len(got), len(want))
+			}
+		}
+	}
+}
+
 func TestZeroValue(t *testing.T) {
 	var b Bitmap
 	for _, c := range []Cursor{b.Cursor(), {}} {

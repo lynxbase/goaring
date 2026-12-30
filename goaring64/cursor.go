@@ -6,7 +6,7 @@ import (
 	"iter"
 	"slices"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // All returns an iterator over the values in increasing order. b must not be written to

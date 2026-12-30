@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/jpg/goaring/goaring64"
+	"github.com/lynxbase/goaring/goaring64"
 )
 
 func Example() {

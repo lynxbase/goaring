@@ -330,6 +330,67 @@ func TestNoAllocation(t *testing.T) {
 	}
 }
 
+func TestPoolCaps(t *testing.T) {
+	even := make([]uint64, 200*bitsWords)
+	for i := range even {
+		even[i] = 0x5555555555555555
+	}
+	manyBits := FromWords(even)
+	manyKeys := FromRange(0, 6000<<16)
+	if got := Or(nil, manyBits, manyKeys); got.Count() != manyKeys.Count() {
+		t.Fatalf("Or count = %d, want %d", got.Count(), manyKeys.Count())
+	}
+
+	encodedKeys, _ := manyKeys.MarshalBinary()
+	smallData, _ := Of(1).MarshalBinary()
+	dst := manyBits.Clone()
+	if _, err := dst.Reopen(encodedKeys); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dst.Reopen(smallData); err != nil {
+		t.Fatal(err)
+	}
+
+	sets300 := slices.Repeat([]*Bitmap{FromRange(0, 300<<16)}, 300)
+	if got := OrAll(nil, sets300...); got.Count() != 300<<16 {
+		t.Fatalf("OrAll count = %d, want %d", got.Count(), 300<<16)
+	}
+	a60k := FromRange(0, 60000<<16)
+	a65k := FromRange(0, 65536<<16)
+	OrAll(nil, a60k, a60k, a60k)
+	OrAll(nil, a65k, a65k, a65k)
+
+	tiny := make([]uint32, 200)
+	for i := range tiny {
+		tiny[i] = uint32(i) << 16
+	}
+	tiny200, err := FromSorted(tiny)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := OrAll(nil, slices.Repeat([]*Bitmap{tiny200}, 64)...); got.Count() != 200 {
+		t.Fatalf("OrAll tiny count = %d, want 200", got.Count())
+	}
+
+	for name, pool := range map[string]*sync.Pool{"scratch": &scratch, "opening": &opening} {
+		for range 32 {
+			s := pool.Get().(*set)
+			if s.mem.size > maxPoolMem || (s.mem.size == 0 && s.mem.chunk != nil) {
+				t.Fatalf("%s retained mem.size=%d chunk=%p", name, s.mem.size, s.mem.chunk)
+			}
+			if s.room > maxPoolRoom || (s.room == 0 && s.index != nil) {
+				t.Fatalf("%s retained room=%d index=%p", name, s.room, s.index)
+			}
+		}
+	}
+	for range 32 {
+		room := sorting.Get().(*sortRoom)
+		if cap(room.all) > maxSortCap || cap(room.ends) > maxSortCap || cap(room.bits) > maxPoolMem/bitsBytes {
+			t.Fatalf("sorting retained caps all=%d ends=%d bits=%d", cap(room.all), cap(room.ends), cap(room.bits))
+		}
+	}
+}
+
 // Under the race detector this shows that sharing needs no locks.
 func TestSharedReads(t *testing.T) {
 	t.Parallel()

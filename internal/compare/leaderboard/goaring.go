@@ -7,7 +7,7 @@ package main
 import (
 	"time"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 func goaringDigest(b *goaring.Bitmap) uint64 {

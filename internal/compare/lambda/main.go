@@ -25,7 +25,7 @@ import (
 	"time"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 func main() {

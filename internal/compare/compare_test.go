@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/RoaringBitmap/roaring/v2"
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 type dataset struct {

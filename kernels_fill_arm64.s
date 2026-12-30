@@ -69,6 +69,8 @@ TEXT ·fillRunsNEON(SB), NOSPLIT, $0-56
 	MOVD  room+8(FP), R1
 	MOVD  rs+16(FP), R2
 	MOVD  n+24(FP), R3
+	CMP   $8, R1
+	BLO   done
 	MOVWU base+32(FP), R4
 	ADD   R1<<2, R0, R1
 	SUB   $32, R1, R1     // where a run may end at most
@@ -86,7 +88,7 @@ loop:
 	ADD   $1, R6, R6
 	ADD   R6<<2, R0, R6   // the end of this run in dst
 	CMP   R1, R6
-	BGT   done
+	BHI   done
 	ORR   R4, R7, R7
 	ADD   $4, R2, R2
 	VDUP  R7, V1.S4
@@ -98,7 +100,7 @@ run:
 	VADD   V6.S4, V0.S4, V0.S4
 	VADD   V6.S4, V1.S4, V1.S4
 	CMP    R6, R0
-	BLT    run
+	BLO    run
 	MOVD   R6, R0
 	B      loop
 
@@ -145,10 +147,12 @@ TEXT ·fillWordsNEON(SB), NOSPLIT, $0-56
 	MOVD  w+16(FP), R2
 	MOVD  from+24(FP), R4
 	MOVWU base+32(FP), R5
-	ADD   R1<<2, R0, R1
-	SUB   $32, R1, R1         // eight values can be written from here at most
 	ADD   $8192, R2, R3
 	ADD   R4<<3, R2, R2
+	CMP   $8, R1
+	BLO   done
+	ADD   R1<<2, R0, R1
+	SUB   $32, R1, R1         // eight values can be written from here at most
 	ADD   R4<<6, R5, R5       // the value of the first bit of the word
 	MOVD  $·byteBits(SB), R10
 	MOVD  $·byteBitsLen(SB), R11
@@ -176,7 +180,7 @@ loop:
 	FMOVD   F0, R9
 	ADD     R9<<2, R0, R12    // the end of this word in dst
 	CMP     R1, R12
-	BGT     done
+	BHI     done
 	ADD     $8, R2, R2
 	CMP     $8, R9
 	BHI     full

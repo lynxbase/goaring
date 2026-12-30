@@ -240,9 +240,9 @@ func increasing(a []uint16) bool {
 
 func has(a []uint16, v uint16) bool { return hasNEON(unsafe.SliceData(a), len(a), v) }
 
-// placeKey returns the index of a key of a Bitmap, or -1. There are at least 3 keys.
-// Then there are 32 bytes to read, because the keys and the entries after them have 14
-// for each container.
+// placeKey returns the index of a key of a Bitmap, or -1. There are at least 2 keys.
+// Then there are at least 32 bytes in the index, because the keys and the entries after
+// them take 14 bytes for each container, rounded up to 8.
 func placeKey(keys []uint16, key uint16) int {
 	return placeKeyNEON(unsafe.SliceData(keys), len(keys), key)
 }

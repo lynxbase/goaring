@@ -89,6 +89,31 @@ func TestEncoding(t *testing.T) {
 	}
 }
 
+func TestUnmarshalEmptyReuse(t *testing.T) {
+	if indexSize(2) < 32 {
+		t.Fatalf("indexSize(2) = %d, want >= 32", indexSize(2))
+	}
+	empty, err := new(Bitmap).MarshalBinary()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b Bitmap
+	if err := b.UnmarshalBinary(empty); err != nil {
+		t.Fatal(err)
+	}
+	if b.mem.chunk != nil || b.mem.size != 0 || b.index != nil || b.room != 0 {
+		t.Fatalf("empty UnmarshalBinary allocated memory: %+v", b.set)
+	}
+	even := FromWords(slices.Repeat([]uint64{0x5555555555555555}, bitsWords))
+	Or(&b, even, Of(1))
+	if b.Count() != containerSpan/2+1 {
+		t.Fatalf("Count = %d, want %d", b.Count(), containerSpan/2+1)
+	}
+	if b.mem.gaps != 0 {
+		t.Fatalf("b.mem.gaps = %d, want 0", b.mem.gaps)
+	}
+}
+
 func TestStream(t *testing.T) {
 	t.Parallel()
 	r := random(1)

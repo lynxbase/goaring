@@ -13,7 +13,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/jpg/goaring/internal/share"
+	"github.com/lynxbase/goaring/internal/share"
 )
 
 // ErrFormat is wrapped by every error that reports invalid encoded data, for use
@@ -239,7 +239,11 @@ func appendLoaded(dst []byte, n, most int, load func(lows []uint32, i int) bool)
 		at += card
 		end, size := len(out), e.encodedSize()
 		if cap(out)-end < size {
-			out = slices.Grow(out, size+share.Rest(end-start-guess+size, at, n-at))
+			remContainers := max(most-int(s.n), 0)
+			remValues := n - at
+			headExtra := max(newLayout(most, true).size()-guess, 0)
+			mostRest := int(min(2*uint64(remValues), uint64(remContainers)*bitsBytes)) + headExtra
+			out = slices.Grow(out, size+min(share.Rest(end-start-guess+size, at, remValues), mostRest))
 		}
 		out = out[:end+size]
 		e.putValues(out[end:], values[:card])
@@ -473,10 +477,7 @@ func OpenPrefix(data []byte) (b *Bitmap, rest []byte, err error) {
 // opening bytes loses the memory that a set has for data.
 var opening = sync.Pool{New: func() any { return new(set) }}
 
-func releaseOpening(s *set) {
-	s.reset()
-	opening.Put(s)
-}
+func releaseOpening(s *set) { putSet(&opening, s) }
 
 // Reopen is OpenPrefix into b. It reuses b's memory, which suits a reader that
 // opens one set after another. If it returns an error, b is not changed.

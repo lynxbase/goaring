@@ -344,9 +344,9 @@ func has(a []uint16, v uint16) bool {
 	return hasAVX2(unsafe.SliceData(a), len(a), v)
 }
 
-// placeKey is place for the keys of a Bitmap, of which there are at least 3. Then
-// there are 32 bytes to read, because the keys and the entries after them have 14 for
-// each container.
+// placeKey is place for the keys of a Bitmap, of which there are at least 2. Then
+// there are at least 32 bytes in the index, because the keys and the entries after them
+// take 14 bytes for each container, rounded up to 8.
 func placeKey(keys []uint16, key uint16) int {
 	if cpu == levelGo || len(keys) > lanes {
 		return place(keys, key)

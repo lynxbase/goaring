@@ -6,7 +6,7 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/jpg/goaring"
+	"github.com/lynxbase/goaring"
 )
 
 // And returns the values in both a and b. It writes them to dst, which can be a or b, or
